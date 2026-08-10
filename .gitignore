@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.local
+next-env.d.ts
+public/audio/*.wav
+public/audio/*.mp3
+
+# Learner records (local driver)
+data/

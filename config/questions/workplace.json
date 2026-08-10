@@ -1,0 +1,30 @@
+{
+  "id": "workplace",
+  "title": "At work",
+  "description": "The kind of thing you get asked in interviews and stand-ups.",
+  "level": "B1 – B2",
+  "prompt": "evaluation",
+  "defaults": { "thinkSec": 20, "minAnswerSec": 15 },
+  "questions": [
+    {
+      "id": "introduce",
+      "text": "Introduce yourself to a new team. What do you do, and what are you good at?",
+      "hint": "Aim for 45 seconds. Present tense."
+    },
+    {
+      "id": "problem",
+      "text": "Describe a problem you solved recently. What was hard about it?",
+      "hint": "Situation, what you did, what came of it."
+    },
+    {
+      "id": "explain",
+      "text": "Explain something you know well to someone who knows nothing about it.",
+      "hint": "Pick anything — a hobby, your job, a process at work."
+    },
+    {
+      "id": "pushback",
+      "text": "Your manager wants a deadline you think is unrealistic. What do you say to them?",
+      "hint": "Disagreeing politely. This is harder than it looks."
+    }
+  ]
+}

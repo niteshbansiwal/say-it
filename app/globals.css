@@ -1,0 +1,614 @@
+/* ───────────────────────────────────────────────────────────────
+   Say It — a speaking app that looks like a dictionary.
+
+   The visual language is borrowed from lexicography: headwords,
+   phonetic slashes, sense numbering, small-caps labels, and the
+   two-colour printing of a good reference book. A learner's score
+   is presented as an entry for their own answer.
+   ─────────────────────────────────────────────────────────────── */
+
+:root {
+  --paper: #fbfaf7;
+  --panel: #f3f1ea;
+  --rule: #ddd9cf;
+  --ink: #16161a;
+  --ink-2: #56565f;
+  --ink-3: #8d8d96;
+  --live: #b4243c;      /* second colour of the press: record, emphasis */
+  --measure: #2c4a6e;   /* scores, levels, data */
+  --good: #3d6b4d;
+
+  --shadow: 0 1px 2px rgba(22, 22, 26, 0.05), 0 8px 24px rgba(22, 22, 26, 0.05);
+  --radius: 4px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 3px;
+}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+
+.shell {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 0 20px 96px;
+}
+
+.stack-l > * + * {
+  margin-top: 28px;
+}
+.stack-m > * + * {
+  margin-top: 16px;
+}
+.stack-s > * + * {
+  margin-top: 8px;
+}
+
+/* ── Masthead and nav ───────────────────────────────────────── */
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0 18px;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.wordmark em {
+  font-style: italic;
+  color: var(--live);
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nav-links a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+}
+
+.nav-links a:hover,
+.nav-links a[data-active="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--live);
+}
+
+/* ── Lexicographic primitives ───────────────────────────────── */
+
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ipa {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  color: var(--measure);
+  letter-spacing: 0.02em;
+}
+
+.pos {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+.lede {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--ink-3);
+  max-width: 52ch;
+}
+
+/* ── Home: the set list ─────────────────────────────────────── */
+
+.hero-word {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(40px, 12vw, 62px);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.set-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 20px 0;
+  cursor: pointer;
+  transition: padding-left 160ms ease;
+}
+
+.set-card:hover,
+.set-card:focus-visible {
+  padding-left: 10px;
+}
+
+.set-card:last-of-type {
+  border-bottom: 1px solid var(--rule);
+}
+
+.set-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 24px;
+  letter-spacing: -0.015em;
+  margin: 0 0 2px;
+}
+
+.set-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* ── The question plate ─────────────────────────────────────── */
+
+.plate {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 26px 22px;
+}
+
+.question-text {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(23px, 6vw, 30px);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  margin: 10px 0 0;
+}
+
+.progress-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+
+.dot[data-state="done"] {
+  background: var(--measure);
+}
+
+.dot[data-state="current"] {
+  background: var(--live);
+  transform: scale(1.35);
+}
+
+/* ── Recorder ───────────────────────────────────────────────── */
+
+.recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.mic {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 180ms ease, border-color 180ms ease, transform 120ms ease;
+}
+
+.mic:active {
+  transform: scale(0.97);
+}
+
+.mic[data-recording="true"] {
+  background: var(--live);
+  border-color: var(--live);
+  color: var(--paper);
+}
+
+.mic:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The ring reacts to the learner's voice, so silence is visible. */
+.mic-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid var(--live);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: transform 90ms linear, opacity 200ms ease;
+}
+
+.mic-glyph {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.timer {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  color: var(--measure);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Buttons ────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── The signature: a score rendered as a dictionary entry ──── */
+
+.entry {
+  border-top: 3px solid var(--ink);
+  padding-top: 20px;
+}
+
+.entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.entry-headword {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--measure);
+}
+
+.entry-total {
+  margin-left: auto;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.senses {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+.sense {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.sense-num {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sense-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sense-label {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.sense-score {
+  margin-left: auto;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--measure);
+  font-variant-numeric: tabular-nums;
+}
+
+.sense-note {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 4px 0 0;
+}
+
+.bar {
+  height: 3px;
+  background: var(--rule);
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--measure);
+  width: 0;
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.field-block {
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.field-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.field-list li + li {
+  margin-top: 6px;
+}
+
+/* Corrected answer, set the way a dictionary sets a usage quotation. */
+.quotation {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink);
+  border-left: 2px solid var(--live);
+  padding-left: 16px;
+  margin: 10px 0 0;
+}
+
+.transcript {
+  font-size: 15px;
+  color: var(--ink-2);
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+/* ── Status and errors ──────────────────────────────────────── */
+
+.notice {
+  border-left: 2px solid var(--live);
+  padding: 10px 14px;
+  background: var(--panel);
+  font-size: 15px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.signal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+}
+
+.signal-val {
+  font-family: var(--font-mono), monospace;
+  font-size: 19px;
+  color: var(--measure);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  padding: 48px 0;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── The opening screen ─────────────────────────────────────── */
+
+.opening {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.opening .lede {
+  margin: 0;
+}
+
+.opening .hint {
+  max-width: 30ch;
+}
+
+/* The single button the whole product hangs on. */
+.start {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 25px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  margin: 14px 0 4px;
+  transition: background 200ms ease, color 200ms ease, transform 140ms ease;
+}
+
+.start:hover {
+  background: var(--live);
+  border-color: var(--live);
+  color: var(--paper);
+}
+
+.start:active {
+  transform: scale(0.97);
+}
+
+/* Spoken lines that are not the question itself. */
+.said {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.masthead .nav-links {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.masthead .nav-links:hover {
+  color: var(--ink);
+  border-bottom-color: var(--live);
+}

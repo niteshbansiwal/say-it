@@ -1,0 +1,35 @@
+{
+  "id": "everyday",
+  "title": "Everyday English",
+  "description": "Familiar situations you could be asked about in any conversation.",
+  "level": "A2 – B1",
+  "prompt": "evaluation",
+  "defaults": { "thinkSec": 15, "minAnswerSec": 10 },
+  "questions": [
+    {
+      "id": "morning",
+      "text": "Describe what you did this morning, from waking up until now.",
+      "hint": "Past tense. Try to keep going for at least 30 seconds."
+    },
+    {
+      "id": "hometown",
+      "text": "Tell me about the place you grew up. What would you show a visitor there?",
+      "hint": "Describe a real place, not a perfect one."
+    },
+    {
+      "id": "disagreement",
+      "text": "Think of a time you disagreed with someone. What happened, and how did it end?",
+      "hint": "A small disagreement is fine — this is about telling a story."
+    },
+    {
+      "id": "learning",
+      "text": "Why are you learning English, and what do you want to be able to do with it?",
+      "hint": "Be specific. 'For my job' is a start, not an answer."
+    },
+    {
+      "id": "advice",
+      "text": "A friend is moving to your city next month. What three things would you tell them?",
+      "hint": "Giving advice. Watch your modal verbs — should, could, ought to."
+    }
+  ]
+}
