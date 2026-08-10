@@ -46,6 +46,14 @@ script:
   before_answer:
     - "Take a moment to think, then tap to speak."
 
+  # Spoken immediately when an answer is submitted, while it's being scored,
+  # so the gap doesn't read as the app having died. Answer stage only.
+  thinking:
+    - "Let me have a think."
+    - "One moment."
+    - "Okay, let's see."
+    - "Give me a second."
+
   after_feedback:
     - "Have a read, then we'll keep going."
 

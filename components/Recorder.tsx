@@ -1,25 +1,62 @@
 "use client";
 
-import { useRecorder } from "@/lib/useRecorder";
+import type { RecorderState } from "@/lib/useRecorder";
 import { appConfig } from "@/config/app.config";
 
 export default function Recorder({
+  mode,
+  recorderState,
+  elapsed,
+  level,
+  error,
+  silenceRemainingMs,
   disabled,
-  onFinished,
+  onManualToggle,
+  onFinishListening,
 }: {
+  mode: "handsFree" | "manual";
+  recorderState: RecorderState;
+  elapsed: number;
+  level: number;
+  error: string | null;
+  silenceRemainingMs: number | null;
   disabled?: boolean;
-  onFinished: (blob: Blob) => void;
+  onManualToggle: () => void;
+  onFinishListening: () => void;
 }) {
-  const { state, elapsed, level, error, start, stop } = useRecorder();
-  const recording = state === "recording";
+  const recording = recorderState === "recording";
 
-  async function toggle() {
-    if (recording) {
-      const blob = await stop();
-      if (blob) onFinished(blob);
-    } else {
-      await start();
-    }
+  if (mode === "handsFree") {
+    return (
+      <div className="recorder">
+        <div style={{ position: "relative" }}>
+          <span
+            className="mic-ring"
+            style={{
+              transform: `scale(${1 + level * 0.35})`,
+              opacity: 0.25 + level * 0.6,
+            }}
+          />
+          <div className="mic" data-recording={recording}>
+            <span className="mic-glyph">
+              {recorderState === "requesting" ? "…" : "Listening"}
+            </span>
+          </div>
+        </div>
+
+        <span className={silenceRemainingMs !== null ? "listening-label silence-hint" : "listening-label"}>
+          {silenceRemainingMs !== null
+            ? `Finishing in ${(silenceRemainingMs / 1000).toFixed(1)}s…`
+            : "Listening — just start talking"}
+        </span>
+
+        <button type="button" className="btn btn-quiet" onClick={onFinishListening} disabled={disabled}>
+          I'm done
+        </button>
+
+        {error ? <p className="notice">{error}</p> : null}
+      </div>
+    );
   }
 
   const tooShort = recording && elapsed < appConfig.recording.minSec;
@@ -40,12 +77,12 @@ export default function Recorder({
           type="button"
           className="mic"
           data-recording={recording}
-          disabled={disabled || state === "requesting"}
-          onClick={toggle}
+          disabled={disabled || recorderState === "requesting"}
+          onClick={onManualToggle}
           aria-label={recording ? "Stop recording" : "Start recording"}
         >
           <span className="mic-glyph">
-            {state === "requesting" ? "…" : recording ? "Stop" : "Speak"}
+            {recorderState === "requesting" ? "…" : recording ? "Stop" : "Speak"}
           </span>
         </button>
       </div>

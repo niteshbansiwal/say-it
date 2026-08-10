@@ -315,6 +315,26 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* ── Hands-free listening ──────────────────────────────────────── */
+
+.listening-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.silence-hint {
+  color: var(--live);
+}
+
+.mode-switch {
+  font-size: 10px;
+  padding: 8px 14px;
+}
+
 /* ── Buttons ────────────────────────────────────────────────── */
 
 .btn {
